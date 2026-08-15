@@ -1,0 +1,54 @@
+services:
+  mysql:
+    image: mysql:latest
+    container_name: labdatabase
+    expose:
+      - "3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - database-net
+    environment:
+      - MYSQL_ROOT_PASSWORD=1234321
+      - MYSQL_DATABASE=appdb
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend
+    expose:
+      - "5000"
+    networks:
+     - database-net
+     - backend-net
+    links:
+     - "mysql:labdatabase"
+     - "mysql:database"
+  nginx-rproxy:
+    image: nginx:latest
+    container_name: nginx-rproxy
+    expose:
+      - "80"
+    networks:
+      - frontend-net
+      - backend-net
+  nginx-webserver:
+    image: nginx:latest
+    container_name: nginx-webserver
+    expose:
+      - "80"
+    networks:
+      - frontend-net
+    ports:
+      - "80:80"
+volumes:
+  mysql-data:
+    external: true
+networks:
+  frontend-net:
+    external: true
+  backend-net:
+    external: true
+  database-net:
+    external: true
+
